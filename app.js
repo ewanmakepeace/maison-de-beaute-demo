@@ -299,6 +299,17 @@
       } catch {
         // Ignore storage errors
       }
+      try {
+        const url = new URL(window.location.href);
+        if (currentLang === "ar") {
+          url.searchParams.set("lang", "ar");
+        } else {
+          url.searchParams.delete("lang");
+        }
+        window.history.replaceState({}, "", url.toString());
+      } catch {
+        // Ignore history errors on file://
+      }
     }
   };
 
