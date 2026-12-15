@@ -73,7 +73,7 @@
       faqEyebrow: "Good to Know",
       faqTitle: "Before your visit",
       faq1Q: "Where can I see current services, durations, and prices?",
-      faq1A: 'All services, treatment descriptions, durations, and prices are published live on our <a href="https://www.fresha.com/a/maison-de-beaute-doha-maison-de-beaute-al-sadd-mall-p5sdgsjs" target="_blank" rel="noopener">Fresha booking page</a> so you always see up-to-date information.',
+      faq1A: 'All services, treatment descriptions, durations, and prices are published live on our <a href="https://www.fresha.com/a/maison-de-beaute-doha-maison-de-beaute-al-sadd-mall-p5sdgsjs?utm_source=website&utm_medium=referral&utm_campaign=book_now&utm_content=faq_en" target="_blank" rel="noopener" data-fresha-slot="faq">Fresha booking page</a> so you always see up-to-date information.',
       faq2Q: "Is Maison de Beauté a women-only salon?",
       faq2A: "Yes. Maison de Beauté is a dedicated women-only salon and spa, with private suites available for spa and treatment bookings.",
       faq3Q: "Do I need to book in advance?",
@@ -179,7 +179,7 @@
       faqEyebrow: "معلومات تهمك",
       faqTitle: "قبل زيارتك",
       faq1Q: "أين يمكنني الاطلاع على الخدمات والمدد والأسعار الحالية؟",
-      faq1A: 'جميع الخدمات والتفاصيل والمدد والأسعار منشورة ومحدّثة مباشرة على <a href="https://www.fresha.com/a/maison-de-beaute-doha-maison-de-beaute-al-sadd-mall-p5sdgsjs" target="_blank" rel="noopener">صفحتنا الرسمية على فريشا</a> لضمان دقة المعلومات دائماً.',
+      faq1A: 'جميع الخدمات والتفاصيل والمدد والأسعار منشورة ومحدّثة مباشرة على <a href="https://www.fresha.com/a/maison-de-beaute-doha-maison-de-beaute-al-sadd-mall-p5sdgsjs?utm_source=website&utm_medium=referral&utm_campaign=book_now&utm_content=faq_ar" target="_blank" rel="noopener" data-fresha-slot="faq">صفحتنا الرسمية على فريشا</a> لضمان دقة المعلومات دائماً.',
       faq2Q: "هل ميزون دو بوتيه مخصص للسيدات فقط؟",
       faq2A: "نعم، ميزون دو بوتيه صالون وسبا مخصص للسيدات فقط، مع توفر أجنحة خاصة لجلسات السبا والعناية.",
       faq3Q: "هل يلزم الحجز المسبق؟",
@@ -282,6 +282,20 @@
     }
   };
 
+  const FRESHA_BASE = "https://www.fresha.com/a/maison-de-beaute-doha-maison-de-beaute-al-sadd-mall-p5sdgsjs";
+
+  const updateFreshaLinks = () => {
+    document.querySelectorAll("[data-fresha-slot]").forEach((link) => {
+      const slot = link.dataset.freshaSlot || "cta";
+      const url = new URL(FRESHA_BASE);
+      url.searchParams.set("utm_source", "website");
+      url.searchParams.set("utm_medium", "referral");
+      url.searchParams.set("utm_campaign", "book_now");
+      url.searchParams.set("utm_content", `${slot}_${currentLang}`);
+      link.href = url.toString();
+    });
+  };
+
   const applyLanguage = (lang, persist = true) => {
     currentLang = lang === "ar" ? "ar" : "en";
     const dict = translations[currentLang];
@@ -306,6 +320,7 @@
 
     updateHeroCaption();
     updateDohaStatus();
+    updateFreshaLinks();
 
     if (persist) {
       try {
