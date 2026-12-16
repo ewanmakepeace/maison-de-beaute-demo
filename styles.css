@@ -511,14 +511,25 @@ summary:focus-visible {
 }
 
 .fact-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   text-decoration: none;
   border-bottom: 1px solid var(--rose-line-strong);
-  padding-bottom: 1px;
+  padding-bottom: 2px;
 }
 
 .fact-link:hover {
   border-bottom-color: var(--ink);
   text-decoration: none;
+}
+
+.rating-stars {
+  color: #b47b3a;
+  letter-spacing: 0.04em;
+  font-size: 14px;
+  line-height: 1;
 }
 
 /* Editorial Sections */

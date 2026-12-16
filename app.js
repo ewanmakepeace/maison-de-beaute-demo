@@ -296,14 +296,15 @@
       const count = typeof liveGoogleRating.reviewCount === "number"
         ? liveGoogleRating.reviewCount.toLocaleString("en-US")
         : null;
+      const starsHtml = '<span class="rating-stars" aria-hidden="true">★★★★★</span>';
       if (currentLang === "ar") {
-        link.textContent = count
-          ? `${score} ★ على غوغل (${count} تقييم) ↗`
-          : `${score} ★ على غوغل ↗`;
+        link.innerHTML = count
+          ? `<span dir="ltr">${score}</span> ${starsHtml} <span>(${count} تقييم على غوغل) ↗</span>`
+          : `<span dir="ltr">${score}</span> ${starsHtml} <span>على غوغل ↗</span>`;
       } else {
-        link.textContent = count
-          ? `${score} ★ on Google (${count} reviews) ↗`
-          : `${score} ★ on Google ↗`;
+        link.innerHTML = count
+          ? `<span>${score}</span> ${starsHtml} <span>(${count} Google reviews) ↗</span>`
+          : `<span>${score}</span> ${starsHtml} <span>on Google ↗</span>`;
       }
     } else {
       link.textContent = translations[currentLang].fact1Fallback;
