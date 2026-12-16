@@ -1,0 +1,93 @@
+name: Update Google Rating
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-google-rating:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live Google rating via Places API (New)
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ vars.GOOGLE_PLACE_ID }}
+        run: |
+          if [ -z "$GOOGLE_PLACES_API_KEY" ]; then
+            echo "GOOGLE_PLACES_API_KEY secret is not set. Add it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          node <<'JS'
+          const fs = require('fs');
+          const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+          const placeId = (process.env.GOOGLE_PLACE_ID || '').trim();
+
+          (async () => {
+            let place;
+            if (placeId) {
+              const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+                headers: {
+                  'X-Goog-Api-Key': apiKey,
+                  'X-Goog-FieldMask': 'displayName,rating,userRatingCount,googleMapsUri'
+                }
+              });
+              if (!res.ok) throw new Error(`Places API error ${res.status}: ${await res.text()}`);
+              place = await res.json();
+            } else {
+              const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-Goog-Api-Key': apiKey,
+                  'X-Goog-FieldMask': 'places.id,places.displayName,places.rating,places.userRatingCount,places.googleMapsUri'
+                },
+                body: JSON.stringify({
+                  textQuery: 'Maison de Beaute Al Sadd Mall Doha Qatar',
+                  maxResultCount: 1
+                })
+              });
+              if (!res.ok) throw new Error(`Places API error ${res.status}: ${await res.text()}`);
+              const data = await res.json();
+              place = data.places && data.places[0];
+            }
+
+            if (!place || typeof place.rating !== 'number') {
+              throw new Error('Could not find a valid rating in Places API response: ' + JSON.stringify(place));
+            }
+
+            const payload = {
+              source: 'google',
+              placeId: place.id || placeId || null,
+              rating: place.rating,
+              reviewCount: place.userRatingCount ?? null,
+              googleMapsUrl: place.googleMapsUri || 'https://www.google.com/maps/search/?api=1&query=Maison+de+Beaute+Al+Sadd+Mall+Doha+Qatar',
+              updatedAt: new Date().toISOString()
+            };
+
+            fs.writeFileSync('rating.json', JSON.stringify(payload, null, 2) + '\n');
+            console.log('Updated rating.json:', payload);
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          JS
+
+      - name: Commit updated rating.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet rating.json; then
+            git add rating.json
+            git commit -m "Update live Google rating"
+            git push
+          else
+            echo "No rating changes."
+          fi

@@ -17,8 +17,8 @@
       room1: "Backlit onyx VIP suite",
       room2: "Hair studio & wash bar",
       room3: "Botanical treatment suite",
-      fact1Label: "Client rating",
-      fact1Value: "4.9 ★ on Fresha (500+ reviews)",
+      fact1Label: "Google rating",
+      fact1Fallback: "View Google reviews ↗",
       fact2Label: "Opening hours",
       fact2Value: "Daily · 10:00 AM – 10:00 PM",
       fact3Label: "Environment",
@@ -123,8 +123,8 @@
       room1: "جناح الأونيكس الخاص لكبار الشخصيات",
       room2: "قسم تصفيف وغسل الشعر",
       room3: "غرفة العناية والسبا الخاصة",
-      fact1Label: "تقييم العميلات",
-      fact1Value: "4.9 ★ على فريشا (أكثر من 500 تقييم)",
+      fact1Label: "تقييم غوغل",
+      fact1Fallback: "تقييمات العميلات على غوغل ↗",
       fact2Label: "ساعات العمل",
       fact2Value: "يومياً · 10:00 صباحاً – 10:00 مساءً",
       fact3Label: "الخصوصية",
@@ -283,6 +283,46 @@
   };
 
   const FRESHA_BASE = "https://www.fresha.com/a/maison-de-beaute-doha-maison-de-beaute-al-sadd-mall-p5sdgsjs";
+  let liveGoogleRating = null;
+
+  const renderGoogleRating = () => {
+    const link = document.getElementById("googleRatingLink");
+    if (!link) return;
+    if (liveGoogleRating?.googleMapsUrl) {
+      link.href = liveGoogleRating.googleMapsUrl;
+    }
+    if (liveGoogleRating && typeof liveGoogleRating.rating === "number") {
+      const score = liveGoogleRating.rating.toFixed(1);
+      const count = typeof liveGoogleRating.reviewCount === "number"
+        ? liveGoogleRating.reviewCount.toLocaleString("en-US")
+        : null;
+      if (currentLang === "ar") {
+        link.textContent = count
+          ? `${score} ★ على غوغل (${count} تقييم) ↗`
+          : `${score} ★ على غوغل ↗`;
+      } else {
+        link.textContent = count
+          ? `${score} ★ on Google (${count} reviews) ↗`
+          : `${score} ★ on Google ↗`;
+      }
+    } else {
+      link.textContent = translations[currentLang].fact1Fallback;
+    }
+  };
+
+  const loadGoogleRating = async () => {
+    try {
+      const res = await fetch("./rating.json", { cache: "no-cache" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && typeof data === "object") {
+        liveGoogleRating = data;
+        renderGoogleRating();
+      }
+    } catch {
+      // Fallback link text already rendered
+    }
+  };
 
   const updateFreshaLinks = () => {
     document.querySelectorAll("[data-fresha-slot]").forEach((link) => {
@@ -321,6 +361,7 @@
     updateHeroCaption();
     updateDohaStatus();
     updateFreshaLinks();
+    renderGoogleRating();
 
     if (persist) {
       try {
@@ -410,4 +451,5 @@
     // Ignore storage errors
   }
   applyLanguage(urlLang === "ar" || urlLang === "en" ? urlLang : (savedLang || "en"), false);
+  loadGoogleRating();
 })();

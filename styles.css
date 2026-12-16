@@ -510,6 +510,17 @@ summary:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.fact-link {
+  text-decoration: none;
+  border-bottom: 1px solid var(--rose-line-strong);
+  padding-bottom: 1px;
+}
+
+.fact-link:hover {
+  border-bottom-color: var(--ink);
+  text-decoration: none;
+}
+
 /* Editorial Sections */
 .editorial-section {
   padding: var(--section-space) var(--gutter);
