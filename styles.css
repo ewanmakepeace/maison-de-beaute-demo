@@ -408,9 +408,18 @@ summary:focus-visible {
   text-decoration: none;
 }
 
-.brand-phone {
+.brand-phones {
   margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
   font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.brand-phone {
   color: var(--ink-soft);
   text-decoration: none;
 }
